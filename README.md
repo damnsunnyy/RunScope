@@ -51,3 +51,13 @@ This is a read-only analytics view, not a hosted runner, log viewer, alerting se
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Project scope and engineering notes
+
+> **Project focus:** Read-only dashboard for exploring public GitHub Actions workflow health and run metrics.
+
+Unauthenticated GitHub API limits apply. Cache and paginate requests, surface rate-limit/reset information, and avoid promising private repository access.
+
+### Verification status
+
+Build, automated tests, accessibility, responsive behaviour, deployment availability and Lighthouse metrics must be recorded from an actual run. No score or live availability is asserted until measured.
