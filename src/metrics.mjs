@@ -14,7 +14,7 @@ export function median(values) {
   const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
   if (!sorted.length) return null;
   const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : Math.round((sorted[middle - 1] + sorted[middle]) / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
 export function reliability(runs) {
@@ -59,13 +59,14 @@ export function groupByWorkflow(runs) {
 export function dailySeries(runs, days, now = Date.now()) {
   const dayMs = 24 * 60 * 60 * 1000;
   const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
-  const start = today.getTime() - (days - 1) * dayMs;
+  const todayUtc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const start = todayUtc - (days - 1) * dayMs;
   const buckets = Array.from({ length: days }, (_, index) => ({
     date: new Date(start + index * dayMs), success: 0, failure: 0, other: 0,
   }));
   for (const run of completedRuns(runs)) {
     const created = Date.parse(run.created_at || '');
+    if (!Number.isFinite(created)) continue;
     const index = Math.floor((created - start) / dayMs);
     if (index < 0 || index >= buckets.length) continue;
     if (run.conclusion === 'success') buckets[index].success += 1;
