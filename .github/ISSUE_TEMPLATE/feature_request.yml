@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose a measurable workflow-insight improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: metric
+    attributes:
+      label: Metric and API impact
+      description: Explain how this affects calculations, rate limits, or data retention.

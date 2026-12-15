@@ -1,5 +1,7 @@
 # RunScope
 
+[![CI](https://github.com/damnsunnyy/RunScope/actions/workflows/ci.yml/badge.svg)](https://github.com/damnsunnyy/RunScope/actions/workflows/ci.yml) [![Stars](https://img.shields.io/github/stars/damnsunnyy/RunScope?style=flat-square)](https://github.com/damnsunnyy/RunScope/stargazers) [![Issues](https://img.shields.io/github/issues/damnsunnyy/RunScope?style=flat-square)](https://github.com/damnsunnyy/RunScope/issues) [![Last commit](https://img.shields.io/github/last-commit/damnsunnyy/RunScope?style=flat-square)](https://github.com/damnsunnyy/RunScope/commits/main)
+
 **Live demo:** [https://damnsunnyy.github.io/RunScope/](https://damnsunnyy.github.io/RunScope/)
 
 **A read-only GitHub Actions health dashboard for public repositories.** RunScope turns workflow history into a few useful delivery signals: success rate, median successful run time, failure patterns, per-workflow reliability, and a daily run trend.
@@ -27,6 +29,10 @@ I am moving toward DevOps and wanted a practical way to study delivery pipelines
 - **Failure patterns:** groups failed, timed-out, and action-required runs by workflow.
 
 The API is unauthenticated and subject to GitHub's public rate limit. RunScope explains API errors in the interface and does not proxy or cache requests on a server. Your repository query remains in the page URL so you can share a read-only view; no repository data is saved by the app.
+
+## Project maintenance
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local checks and [SECURITY.md](SECURITY.md) for vulnerability reporting.
 
 ## Architecture
 

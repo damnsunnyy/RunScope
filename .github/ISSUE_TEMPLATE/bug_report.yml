@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible RunScope defect
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Observed behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Public owner/repository and selected time window
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized error details
+      description: Do not include access tokens or private repository data.
