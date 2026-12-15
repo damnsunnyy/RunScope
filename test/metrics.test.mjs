@@ -6,9 +6,10 @@ import {
 } from '../src/metrics.mjs';
 
 const now = Date.parse('2026-10-18T12:00:00.000Z');
+let nextRunId = 0;
 function run(overrides = {}) {
   return {
-    id: Math.random(), workflow_id: 12, name: 'Deploy', status: 'completed', conclusion: 'success',
+    id: ++nextRunId, workflow_id: 12, name: 'Deploy', status: 'completed', conclusion: 'success',
     created_at: '2026-10-17T10:00:00.000Z', run_started_at: '2026-10-17T10:00:00.000Z',
     updated_at: '2026-10-17T10:02:30.000Z', head_branch: 'main', event: 'push', html_url: 'https://github.com/o/r/actions/runs/1',
     ...overrides,
@@ -19,6 +20,7 @@ test('median handles empty, odd, and even collections', () => {
   assert.equal(median([]), null);
   assert.equal(median([5, 1, 3]), 3);
   assert.equal(median([8, 2]), 5);
+  assert.equal(median([2, 3]), 2.5);
 });
 
 test('duration uses run start and updated timestamps and rejects invalid ranges', () => {
@@ -65,4 +67,18 @@ test('daily series allocates successful and failed completed runs to UTC days', 
   assert.equal(series.at(-1).success, 1);
   assert.equal(series.at(-1).failure, 1);
   assert.equal(series.reduce((sum, day) => sum + day.success + day.failure, 0), 2);
+});
+
+
+test('daily series uses UTC calendar boundaries and ignores invalid timestamps', () => {
+  const series = dailySeries([
+    run({ id: 10, created_at: '2026-10-17T23:59:00.000Z' }),
+    run({ id: 11, created_at: '2026-10-18T00:01:00.000Z' }),
+    run({ id: 12, created_at: 'not-a-date' }),
+  ], 2, Date.parse('2026-10-18T00:15:00.000Z'));
+
+  assert.equal(series.length, 2);
+  assert.equal(series[0].success, 1);
+  assert.equal(series[1].success, 1);
+  assert.equal(series.reduce((sum, day) => sum + day.success + day.failure + day.other, 0), 2);
 });
