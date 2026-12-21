@@ -74,6 +74,9 @@ function renderFilters() {
 
 function renderMetrics(runs) {
   const value = reliability(runs);
+  const interval = value.confidenceInterval
+    ? ` · 95% Wilson interval ${value.confidenceInterval.lower}–${value.confidenceInterval.upper}%`
+    : '';
   const active = runs.filter((run) => ['queued', 'in_progress', 'requested', 'waiting', 'pending'].includes(run.status)).length;
   const duration = medianRunDuration(runs.filter((run) => run.conclusion === 'success'));
   $('#success-rate').innerHTML = value.rate === null ? '—<small>%</small>' : `${value.rate}<small>%</small>`;
@@ -95,19 +98,19 @@ function renderMetrics(runs) {
   } else if (value.decisive < 5) {
     tag.textContent = 'SMALL SAMPLE';
     tag.classList.add('signal-caution');
-    $('#reliability-copy').textContent = `The success rate is ${value.rate}% across ${value.decisive} decisive runs. Read it as an early signal; the sample is small.`;
+    $('#reliability-copy').textContent = `The success rate is ${value.rate}% across ${value.decisive} decisive runs${interval}. Read it as an early signal; the sample is small.`;
   } else if (value.rate >= 90) {
     tag.textContent = 'STEADY';
     tag.classList.add('signal-good');
-    $('#reliability-copy').textContent = `${value.rate}% of decisive runs passed. Watch the trend alongside release impact and recovery time.`;
+    $('#reliability-copy').textContent = `${value.rate}% of decisive runs passed${interval}. Watch the trend alongside release impact and recovery time.`;
   } else if (value.rate >= 70) {
     tag.textContent = 'WATCH';
     tag.classList.add('signal-caution');
-    $('#reliability-copy').textContent = `${value.rate}% of decisive runs passed. Review failure patterns before the next release.`;
+    $('#reliability-copy').textContent = `${value.rate}% of decisive runs passed${interval}. Review failure patterns before the next release.`;
   } else {
     tag.textContent = 'NEEDS REVIEW';
     tag.classList.add('signal-bad');
-    $('#reliability-copy').textContent = `${value.rate}% of decisive runs passed. Open the latest failed run and trace the first failing job.`;
+    $('#reliability-copy').textContent = `${value.rate}% of decisive runs passed${interval}. Open the latest failed run and trace the first failing job.`;
   }
 }
 

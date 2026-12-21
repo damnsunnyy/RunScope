@@ -17,6 +17,23 @@ export function median(values) {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
+export function wilsonInterval(successes, total, z = 1.96) {
+  if (!Number.isInteger(successes) || !Number.isInteger(total) ||
+      successes < 0 || total < 0 || successes > total ||
+      !Number.isFinite(z) || z <= 0) return null;
+  if (total === 0) return null;
+  const proportion = successes / total;
+  const zSquared = z * z;
+  const denominator = 1 + zSquared / total;
+  const center = (proportion + zSquared / (2 * total)) / denominator;
+  const margin = (z * Math.sqrt((proportion * (1 - proportion) / total) +
+    (zSquared / (4 * total * total)))) / denominator;
+  return {
+    lower: Math.round(Math.max(0, center - margin) * 1000) / 10,
+    upper: Math.round(Math.min(1, center + margin) * 1000) / 10,
+  };
+}
+
 export function reliability(runs) {
   const completed = completedRuns(runs);
   const decisive = completed.filter((run) => ['success', 'failure'].includes(run.conclusion));
@@ -25,7 +42,10 @@ export function reliability(runs) {
   const rate = decisive.length ? Math.round((passed / decisive.length) * 100) : null;
   const sampleFactor = Math.min(decisive.length / 10, 1);
   const score = rate === null ? null : Math.round(rate * (0.72 + 0.28 * sampleFactor));
-  return { completed: completed.length, decisive: decisive.length, passed, failed, rate, score };
+  return {
+    completed: completed.length, decisive: decisive.length, passed, failed, rate, score,
+    confidenceInterval: wilsonInterval(passed, decisive.length),
+  };
 }
 
 export function medianRunDuration(runs) {
