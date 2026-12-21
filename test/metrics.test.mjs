@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   dailySeries, durationSeconds, filterRunsByWindow, groupByWorkflow, median,
-  medianRunDuration, reliability,
+  medianRunDuration, reliability, wilsonInterval,
 } from '../src/metrics.mjs';
 
 const now = Date.parse('2026-10-18T12:00:00.000Z');
@@ -34,7 +34,10 @@ test('reliability excludes cancelled, skipped, and in-progress runs', () => {
     run(), run({ id: 2, conclusion: 'failure' }), run({ id: 3, conclusion: 'cancelled' }),
     run({ id: 4, status: 'in_progress', conclusion: null }), run({ id: 5, conclusion: 'skipped' }),
   ]);
-  assert.deepEqual(value, { completed: 4, decisive: 2, passed: 1, failed: 1, rate: 50, score: 39 });
+  assert.deepEqual(value, {
+    completed: 4, decisive: 2, passed: 1, failed: 1, rate: 50, score: 39,
+    confidenceInterval: { lower: 9.5, upper: 90.5 },
+  });
 });
 
 test('date window excludes older and future runs', () => {
@@ -81,4 +84,13 @@ test('daily series uses UTC calendar boundaries and ignores invalid timestamps',
   assert.equal(series[0].success, 1);
   assert.equal(series[1].success, 1);
   assert.equal(series.reduce((sum, day) => sum + day.success + day.failure + day.other, 0), 2);
+});
+
+
+test('Wilson interval quantifies uncertainty and handles empty or invalid samples', () => {
+  assert.deepEqual(wilsonInterval(50, 100), { lower: 40.4, upper: 59.6 });
+  assert.deepEqual(wilsonInterval(10, 10), { lower: 72.2, upper: 100 });
+  assert.equal(wilsonInterval(0, 0), null);
+  assert.equal(wilsonInterval(11, 10), null);
+  assert.equal(wilsonInterval(1.5, 10), null);
 });
